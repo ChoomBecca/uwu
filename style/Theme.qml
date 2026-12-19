@@ -143,6 +143,9 @@ Singleton {
         property int blurMax: 64
         property int downscale: 4
         property int shake: 8
+        property int idleSec: 300
+        property int screenOffSec: 600
+        property int sleepDelay: 300
     }
 
     component Panel: QtObject {
