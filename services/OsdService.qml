@@ -50,6 +50,7 @@ Singleton {
     }
 
     onBatteryChanged: checkBattery()
+    onReadyChanged: checkBattery()
 
     Connections {
         target: UPower

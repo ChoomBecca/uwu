@@ -27,6 +27,7 @@
 | `networkmanager` | Wi-Fi |
 | `bluez`, `bluez-utils` | Bluetooth |
 | `brightnessctl` | Brightness |
+| `upower` | Battery warnings |
 | `power-profiles-daemon`, `python-gobject` | Power saver |
 | `pacman-contrib` | Update count |
 | `cava` | Equalizer |
