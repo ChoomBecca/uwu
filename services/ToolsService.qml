@@ -25,7 +25,7 @@ Singleton {
             return;
         }
         root.elapsed = 0;
-        recorder.command = ["setpriv", "--pdeathsig", "INT", "bash", "-c", "mkdir -p \"$1\" && exec wf-recorder ${2:+-o \"$2\"} -f \"$1/Recording_$(date +%F_%H-%M-%S).mp4\"", "uwu", Quickshell.env("HOME") + "/Videos", output];
+        recorder.command = ["setpriv", "--pdeathsig", "INT", "bash", "-c", "mkdir -p \"$1\" || exit 1; sink=$(pactl get-default-sink 2>/dev/null); exec wf-recorder ${2:+-o \"$2\"} ${sink:+--audio=\"$sink.monitor\"} -f \"$1/Recording_$(date +%F_%H-%M-%S).mp4\"", "uwu", Quickshell.env("HOME") + "/Videos", output];
         recorder.running = true;
     }
 
