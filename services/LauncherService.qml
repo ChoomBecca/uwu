@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.style
 
 Singleton {
     id: root
@@ -17,8 +18,8 @@ Singleton {
         const q = query.trim().toLowerCase();
         if (!q)
             return [];
-        return apps.map(a => ({ app: a, score: score(a, q) }))
-            .filter(r => r.score > 0)
+        return apps.map(a => ({ app: a, score: score(a, q) * 10 + usage(a) }))
+            .filter(r => r.score >= 10)
             .sort((a, b) => b.score - a.score || a.app.name.localeCompare(b.app.name))
             .slice(0, maxRows)
             .map(r => r.app);
@@ -48,6 +49,14 @@ Singleton {
         return root.fuzzy(name, q) ? 1 : 0;
     }
 
+    function usage(app: DesktopEntry): real {
+        const entry = StateService.launches[app.id];
+        if (!entry)
+            return 0;
+        const days = (Date.now() - entry.last) / 86400000;
+        return Math.min(9, Math.log2(1 + entry.count) * Math.exp(-days / Theme.notch.launchDecayDays));
+    }
+
     function show(name: string): void {
         root.query = "";
         root.current = 0;
@@ -75,6 +84,8 @@ Singleton {
         const target = app ?? root.results[root.current];
         if (!target)
             return;
+        const entry = StateService.launches[target.id] ?? { count: 0 };
+        StateService.launches = Object.assign({}, StateService.launches, { [target.id]: { count: entry.count + 1, last: Date.now() } });
         target.execute();
         root.hide();
     }

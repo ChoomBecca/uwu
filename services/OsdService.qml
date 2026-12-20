@@ -1,7 +1,9 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
+import Quickshell.Services.UPower
 import qs.style
 
 Singleton {
@@ -15,6 +17,47 @@ Singleton {
     property bool ready: false
     readonly property bool blocked: !ready || PanelService.rightOpen
     readonly property int readyDelay: 3000
+    readonly property real battery: UPower.displayDevice?.percentage ?? 1
+    property int batteryWarned: 0
+
+    function checkBattery(): void {
+        if (!UPower.onBattery) {
+            root.batteryWarned = 0;
+            return;
+        }
+        if (root.blocked)
+            return;
+        if (root.battery <= Theme.panel.critical && root.batteryWarned < 3) {
+            root.batteryWarned = 3;
+            root.warnBattery("critical", root.battery);
+        } else if (root.battery <= Theme.panel.low && root.batteryWarned < 2) {
+            root.batteryWarned = 2;
+            root.warnBattery("low", root.battery);
+        } else if (root.battery <= Theme.panel.warn && root.batteryWarned < 1) {
+            root.batteryWarned = 1;
+            root.warnBattery("warn", root.battery);
+        }
+    }
+
+    function warnBattery(level: string, left: real): void {
+        const labels = {
+            warn: "Battery low",
+            low: "Battery very low",
+            critical: "Battery critical"
+        };
+        if (labels[level])
+            root.status("battery-low", labels[level], Math.round(left * 100) + "%", level !== "warn");
+    }
+
+    onBatteryChanged: checkBattery()
+
+    Connections {
+        target: UPower
+
+        function onOnBatteryChanged(): void {
+            root.checkBattery();
+        }
+    }
 
     function show(entry: var): void {
         if (root.blocked)
@@ -26,11 +69,30 @@ Singleton {
     }
 
     function level(source: string): void {
-        root.show({ kind: "level", source: source });
+        root.show({
+            kind: "level",
+            source: source
+        });
+    }
+
+    function status(icon: string, label: string, detail: string, danger: bool): void {
+        root.show({
+            kind: "status",
+            icon: icon,
+            label: label,
+            detail: detail,
+            danger: danger
+        });
     }
 
     function toggle(icon: string, label: string, on: bool): void {
-        root.show({ kind: "toggle", icon: icon, label: label, on: on });
+        root.show({
+            kind: "status",
+            icon: icon,
+            label: label,
+            detail: on ? "On" : "Off",
+            dim: !on
+        });
     }
 
     function radio(icon: string, label: string, on: bool): void {
@@ -163,6 +225,14 @@ Singleton {
 
         function onSaverChanged() {
             root.toggle("leaf", "Power saver", PowerProfileService.saver);
+        }
+    }
+
+    IpcHandler {
+        target: "osd"
+
+        function battery(level: string): void {
+            root.warnBattery(level, Theme.panel[level] ?? 0);
         }
     }
 }

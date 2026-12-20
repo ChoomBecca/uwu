@@ -33,7 +33,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: Theme.space.pad
         anchors.rightMargin: Theme.space.pad
-        visible: root.entry?.kind === "toggle"
+        visible: root.entry?.kind === "status"
 
         Icon {
             id: icon
@@ -55,8 +55,8 @@ Item {
         StyledText {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.entry?.on ? "On" : "Off"
-            color: root.entry?.on ? Theme.colors.text : Theme.colors.textDim
+            text: root.entry?.detail ?? ""
+            color: root.entry?.danger ? Theme.colors.danger : root.entry?.dim ? Theme.colors.textDim : Theme.colors.text
             font.pixelSize: Theme.fonts.sm
             font.bold: true
         }

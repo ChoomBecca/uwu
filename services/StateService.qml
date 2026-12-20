@@ -9,6 +9,7 @@ Singleton {
     property alias airplaneWifi: adapter.airplaneWifi
     property alias airplaneBluetooth: adapter.airplaneBluetooth
     property alias pickedColor: adapter.pickedColor
+    property alias launches: adapter.launches
 
     FileView {
         path: Quickshell.statePath("state.json")
@@ -27,6 +28,7 @@ Singleton {
             property bool airplaneWifi: true
             property bool airplaneBluetooth: true
             property string pickedColor: ""
+            property var launches: ({})
         }
     }
 }

@@ -88,7 +88,6 @@ Singleton {
         property int minH: 3
     }
 
-
     component Motion: QtObject {
         property real factor: 1
         property int fast: 120
@@ -134,6 +133,7 @@ Singleton {
         property int settleDelay: 120
         property int weatherMs: 1800000
         property int weatherRetryMs: 60000
+        property int launchDecayDays: 30
     }
 
     component Lock: QtObject {
@@ -160,7 +160,9 @@ Singleton {
         property int armTimeout: 3000
         property int graphH: 40
         property real hot: 0.9
+        property real warn: 0.33
         property real low: 0.15
+        property real critical: 0.05
 
         function widthFor(screenW: real): int {
             return Math.round(Math.min(screenW * fraction, maxW));
