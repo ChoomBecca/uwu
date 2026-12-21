@@ -59,6 +59,8 @@ Singleton {
     readonly property var matches: commanding && !active ? names.filter(c => c.startsWith(command)) : []
     readonly property var items: spec?.items ? spec.items(argument) : []
     readonly property int count: !commanding ? results.length : active ? items.length : matches.length
+    property string opened: ""
+    property string typed: ""
     readonly property string emptyText: spec ? spec.empty(argument) : commanding ? "No command “" + command + "”" : "No apps match “" + query + "”"
 
     readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay && a.name)
@@ -138,6 +140,18 @@ Singleton {
         root.hide();
     }
 
+    function sync(): void {
+        const changed = root.active !== root.opened;
+        if (changed) {
+            root.opened = root.active;
+            root.spec?.open?.();
+        }
+        if (changed || root.argument !== root.typed) {
+            root.typed = root.argument;
+            root.spec?.type?.(root.argument);
+        }
+    }
+
     function activate(item: var): void {
         const target = item ?? root.items[root.current];
         if (!target || !root.spec?.run)
@@ -146,12 +160,10 @@ Singleton {
         root.hide();
     }
 
-    onQueryChanged: current = 0
-    onActiveChanged: {
-        spec?.open?.();
-        spec?.type?.(argument);
+    onQueryChanged: {
+        current = 0;
+        Qt.callLater(root.sync);
     }
-    onArgumentChanged: spec?.type?.(argument)
 
     IpcHandler {
         target: "launcher"
