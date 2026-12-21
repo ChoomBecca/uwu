@@ -124,6 +124,15 @@ Singleton {
         property int osdW: 300
         property int launchW: 440
         property int launchR: 22
+        property int launchInner
+        property int launchTextX
+        property int wallH: 96
+        property int searchDelay: 150
+        property int holdFill: 900
+        property int holdDrain: 1200
+        property int focusWait: 3000
+        property int wallItems: 3
+        property real wallScale: 0.75
         property int toastW: 420
         property int toastR: 22
         property int osdTimeout: 1500
@@ -185,6 +194,8 @@ Singleton {
     readonly property Shadows shadow: Shadows {}
     readonly property Notch notch: Notch {
         openR: theme.radius.box + theme.space.pad
+        launchInner: theme.radius.inset(launchR, theme.space.pad)
+        launchTextX: theme.control.lg + theme.space.sm
         pageH: 2 * theme.panel.tileH + theme.space.gap
         openH: 3 * theme.space.pad + theme.control.md + pageH
     }

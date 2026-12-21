@@ -7,6 +7,7 @@ ClippingRectangle {
 
     property url source
     property int iconSize: Theme.icon.md
+    property string fallback: "media-music"
     property bool ready: false
 
     radius: Theme.radius.inner
@@ -14,7 +15,7 @@ ClippingRectangle {
 
     Image {
         anchors.fill: parent
-        source: root.source
+        source: root.width > 0 && root.height > 0 ? root.source : ""
         fillMode: Image.PreserveAspectCrop
         sourceSize: Qt.size(root.width * Screen.devicePixelRatio, root.height * Screen.devicePixelRatio)
         asynchronous: true
@@ -24,7 +25,7 @@ ClippingRectangle {
     Icon {
         anchors.centerIn: parent
         visible: !root.ready
-        name: "media-music"
+        name: root.fallback
         size: root.iconSize
         opacity: Theme.alpha.dim
     }

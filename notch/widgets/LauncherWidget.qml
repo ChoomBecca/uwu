@@ -7,9 +7,78 @@ import qs.style
 Item {
     id: root
 
-    readonly property int rows: LauncherService.results.length
-    readonly property bool empty: rows === 0 && LauncherService.query !== ""
-    readonly property int textX: Theme.control.lg + Theme.space.sm
+    readonly property bool picking: LauncherService.active === "wallpaper"
+    readonly property bool holdable: LauncherService.spec?.hold === true
+    property bool holding: false
+    property real hold: 0
+    readonly property bool wallpapers: picking && picker.count > 0
+    readonly property int rows: picking ? 0 : LauncherService.count
+    readonly property var match: LauncherService.matches[LauncherService.current] ?? null
+    readonly property bool empty: rows === 0 && LauncherService.query !== "" && !wallpapers
+
+    function choose(command: string): void {
+        input.text = ">" + command + " ";
+    }
+
+    function enter(): void {
+        if (root.picking)
+            picker.apply();
+        else if (LauncherService.active)
+            LauncherService.activate(null);
+        else if (root.match)
+            root.choose(root.match);
+        else
+            LauncherService.launch(null);
+    }
+
+    function resetHold(): void {
+        fill.stop();
+        drain.stop();
+        root.hold = 0;
+        root.holding = false;
+    }
+
+    onHoldingChanged: {
+        if (root.holding) {
+            drain.stop();
+            fill.duration = Theme.notch.holdFill * (1 - root.hold);
+            fill.start();
+        } else {
+            fill.stop();
+            drain.duration = Theme.notch.holdDrain * root.hold;
+            drain.start();
+        }
+    }
+
+    NumberAnimation {
+        id: fill
+        target: root
+        property: "hold"
+        to: 1
+        onFinished: {
+            root.resetHold();
+            LauncherService.activate(null);
+        }
+    }
+
+    NumberAnimation {
+        id: drain
+        target: root
+        property: "hold"
+        to: 0
+    }
+
+    Connections {
+        target: LauncherService
+
+        function onCurrentChanged() {
+            root.resetHold();
+        }
+
+        function onActiveChanged() {
+            root.resetHold();
+        }
+    }
 
     function focusInput(): void {
         input.text = "";
@@ -17,7 +86,7 @@ Item {
     }
 
     implicitWidth: Theme.notch.launchW
-    implicitHeight: Theme.notch.peekH + (rows > 0 ? rows * Theme.control.lg + Theme.space.pad : empty ? Theme.control.lg + Theme.space.pad : 0)
+    implicitHeight: Theme.notch.peekH + (wallpapers ? Theme.notch.wallH + Theme.space.pad : rows > 0 ? rows * Theme.control.lg + Theme.space.pad : empty ? Theme.control.lg + Theme.space.pad : 0)
 
     Icon {
         x: Theme.space.pad + Math.round((Theme.control.lg - width) / 2)
@@ -31,7 +100,7 @@ Item {
         id: input
         anchors {
             left: parent.left
-            leftMargin: Theme.space.pad + root.textX
+            leftMargin: Theme.space.pad + Theme.notch.launchTextX
             right: parent.right
             rightMargin: Theme.space.pad
         }
@@ -44,15 +113,33 @@ Item {
         font.bold: true
 
         onTextChanged: LauncherService.query = text
+        Keys.onReleased: event => {
+            if (root.holdable && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
+                root.holding = false;
+                event.accepted = true;
+            }
+        }
         Keys.onPressed: event => {
+            if (root.holdable && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                if (!event.isAutoRepeat && LauncherService.count)
+                    root.holding = true;
+                event.accepted = true;
+                return;
+            }
             if (event.key === Qt.Key_Escape)
                 LauncherService.hide();
+            else if (root.picking && event.key === Qt.Key_Left)
+                picker.move(-1);
+            else if (root.picking && event.key === Qt.Key_Right)
+                picker.move(1);
+            else if (root.match && event.key === Qt.Key_Tab)
+                root.choose(root.match);
             else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
                 LauncherService.move(1);
             else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
                 LauncherService.move(-1);
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                LauncherService.launch(null);
+                root.enter();
             else
                 return;
             event.accepted = true;
@@ -71,64 +158,67 @@ Item {
         x: Theme.space.pad
         y: Theme.notch.peekH
         width: root.width - 2 * Theme.space.pad
+        visible: !root.picking
 
         Repeater {
             model: LauncherService.results
 
-            Rectangle {
-                id: row
-
+            LauncherRowWidget {
                 required property DesktopEntry modelData
-                required property int index
-                readonly property bool selected: index === LauncherService.current
 
-                width: parent.width
-                height: Theme.control.lg
-                radius: Theme.radius.inset(Theme.notch.launchR, Theme.space.pad)
-                color: "transparent"
-                border.width: Theme.stroke.width
-                border.color: selected ? Theme.colors.hoverLine : "transparent"
+                label: modelData.name
+                source: Quickshell.iconPath(modelData.icon, true)
+                fallback: "app"
+                onActivated: LauncherService.launch(modelData)
+            }
+        }
 
-                Thumbnail {
-                    x: Math.round((row.height - width) / 2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.icon.xl
-                    height: width
-                    source: Quickshell.iconPath(row.modelData.icon, true)
-                    fallback: "app"
-                }
+        Repeater {
+            model: LauncherService.matches
 
-                StyledText {
-                    anchors {
-                        left: parent.left
-                        leftMargin: root.textX
-                        right: parent.right
-                        rightMargin: Theme.space.pad
-                        verticalCenter: parent.verticalCenter
-                    }
-                    text: row.modelData.name
-                    elide: Text.ElideRight
-                }
+            LauncherRowWidget {
+                required property string modelData
 
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onEntered: LauncherService.current = row.index
-                    onClicked: LauncherService.launch(row.modelData)
-                }
+                label: ">" + modelData
+                onActivated: root.choose(modelData)
+            }
+        }
+
+        Repeater {
+            model: LauncherService.items
+
+            LauncherRowWidget {
+                required property var modelData
+
+                label: modelData.label
+                detail: modelData.detail ?? ""
+                source: modelData.source ?? ""
+                fallback: modelData.fallback ?? ""
+                holdable: root.holdable
+                holding: root.holding
+                hold: root.hold
+                onHeld: down => root.holding = down
+                onActivated: LauncherService.activate(modelData)
             }
         }
     }
 
     StyledText {
-        x: Theme.space.pad + root.textX
+        x: Theme.space.pad + Theme.notch.launchTextX
         y: Theme.notch.peekH
         height: Theme.control.lg
         visible: root.empty
         verticalAlignment: Text.AlignVCenter
-        text: "No apps match “" + LauncherService.query + "”"
+        text: LauncherService.emptyText
         color: Theme.colors.textDim
         font.pixelSize: Theme.fonts.sm
+    }
+
+    WallpaperWidget {
+        id: picker
+        x: Theme.space.pad
+        y: Theme.notch.peekH
+        width: root.width - 2 * Theme.space.pad
+        visible: root.picking
     }
 }

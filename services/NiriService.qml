@@ -2,11 +2,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.style
 
 Singleton {
     id: root
 
     property var workspaces: []
+    property var windows: []
+    property string awaited: ""
     readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
     readonly property int retryMs: 3000
 
@@ -25,6 +28,24 @@ Singleton {
         }));
     }
 
+    function expect(appId: string): void {
+        root.awaited = appId.toLowerCase();
+        expectTimer.restart();
+    }
+
+    function update(window: var): void {
+        if (root.awaited && (window.app_id ?? "").toLowerCase() === root.awaited) {
+            root.awaited = "";
+            root.focusWindow(window.id);
+        }
+        const known = root.windows.some(w => w.id === window.id);
+        root.windows = known ? root.windows.map(w => w.id === window.id ? window : w) : root.windows.concat([window]);
+    }
+
+    function focusWindow(id: int): void {
+        Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", String(id)]);
+    }
+
     function handle(line: string): void {
         let event;
         try {
@@ -36,6 +57,12 @@ Singleton {
             root.workspaces = event.WorkspacesChanged.workspaces;
         else if (event.WorkspaceActivated)
             root.activate(event.WorkspaceActivated.id, event.WorkspaceActivated.focused);
+        else if (event.WindowsChanged)
+            root.windows = event.WindowsChanged.windows;
+        else if (event.WindowOpenedOrChanged)
+            root.update(event.WindowOpenedOrChanged.window);
+        else if (event.WindowClosed)
+            root.windows = root.windows.filter(w => w.id !== event.WindowClosed.id);
     }
 
     Process {
@@ -46,6 +73,12 @@ Singleton {
             onRead: line => root.handle(line)
         }
         onExited: retry.start()
+    }
+
+    Timer {
+        id: expectTimer
+        interval: Theme.notch.focusWait
+        onTriggered: root.awaited = ""
     }
 
     Timer {

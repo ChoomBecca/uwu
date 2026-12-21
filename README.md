@@ -34,7 +34,8 @@
 | `curl` | Weather |
 | `wl-clipboard` | Copying picked colors |
 | `wf-recorder` | Screen recording |
-| `awww` | Lock screen wallpaper |
+| `awww` | Wallpaper switcher, lock screen wallpaper |
+| `fd` | File search in the launcher |
 
 ## niri
 
@@ -50,3 +51,19 @@ binds {
     Mod+Alt+L { spawn "quickshell" "-c" "uwu" "ipc" "call" "lock" "lock"; }
 }
 ```
+
+## Launcher
+
+Type to search apps, ranked by match and how often you open them. Start with `>` for commands.
+Tab or Enter completes a command.
+
+| Command | Does |
+|---|---|
+| `>wallpaper` | Carousel of your wallpapers, ← → to browse, Enter to set it with `awww` |
+| `>web <text>` | Searches the web and focuses the browser |
+| `>win <text>` | Lists open windows, Enter focuses one |
+| `>kill <text>` | Lists your processes by memory, hold Enter or click to end one |
+| `>files <text>` | Searches files in your home folder, Enter opens one and focuses it |
+
+Wallpapers are read from `~/Bilder/Wallpapers`, the search engine is Ecosia.
+Both can be changed in `services/WallpaperService.qml` and `services/LauncherService.qml`.
