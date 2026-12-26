@@ -20,7 +20,7 @@ PanelWindow {
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "uwu-corner-" + side
+    WlrLayershell.namespace: "costasiella-corner-" + side
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Timer {

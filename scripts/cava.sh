@@ -3,7 +3,7 @@ command -v cava >/dev/null 2>&1 || exit 127
 
 bars="${1:-4}"
 fps="${2:-24}"
-cfg="${XDG_RUNTIME_DIR:-/tmp}/uwu-cava.conf"
+cfg="${XDG_RUNTIME_DIR:-/tmp}/costasiella-cava.conf"
 
 cat >"$cfg" <<CONF
 [general]

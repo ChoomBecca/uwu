@@ -58,7 +58,7 @@ Singleton {
 
     Process {
         running: !root.released
-        command: ["setpriv", "--pdeathsig", "TERM", "systemd-inhibit", "--what=sleep", "--mode=delay", "--who=uwu", "--why=Lock the screen", "sleep", "infinity"]
+        command: ["setpriv", "--pdeathsig", "TERM", "systemd-inhibit", "--what=sleep", "--mode=delay", "--who=costasiella", "--why=Lock the screen", "sleep", "infinity"]
     }
 
     Process {

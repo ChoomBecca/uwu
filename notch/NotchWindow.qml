@@ -109,7 +109,7 @@ PanelWindow {
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "uwu-notch"
+    WlrLayershell.namespace: "costasiella-notch"
     WlrLayershell.keyboardFocus: launching || open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     mask: Region { item: zone }

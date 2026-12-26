@@ -20,7 +20,7 @@ PanelWindow {
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "uwu-catcher"
+    WlrLayershell.namespace: "costasiella-catcher"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     mask: Region {

@@ -1,10 +1,12 @@
-<h1 align="center">UWU</h1>
+<h1 align="center">COSTASIELLA</h1>
 
 <p align="center">A side-panel-based Quickshell config for niri</p>
 
+<p align="center"><sub>Named after <i>Costasiella kuroshimae</i>, the leaf sheep sea slug</sub></p>
+
 <p align="center"><sub>Work in progress</sub></p>
 
-<p align="center"><img src="assets/screenshots/5.png" alt="uwu with both panels and the notch open"></p>
+<p align="center"><img src="assets/screenshots/5.png" alt="costasiella with both panels and the notch open"></p>
 
 <table>
   <tr>
@@ -42,13 +44,13 @@
 Add to `~/.config/niri/config.kdl`:
 
 ```kdl
-spawn-at-startup "quickshell" "-c" "uwu"
+spawn-at-startup "quickshell" "-c" "costasiella"
 
 binds {
-    Mod+Shift+1 { spawn "quickshell" "-c" "uwu" "ipc" "call" "panels" "toggleLeft"; }
-    Mod+Shift+2 { spawn "quickshell" "-c" "uwu" "ipc" "call" "panels" "toggleRight"; }
-    Mod+Space { spawn "quickshell" "-c" "uwu" "ipc" "call" "launcher" "toggle"; }
-    Mod+Alt+L { spawn "quickshell" "-c" "uwu" "ipc" "call" "lock" "lock"; }
+    Mod+Shift+1 { spawn "quickshell" "-c" "costasiella" "ipc" "call" "panels" "toggleLeft"; }
+    Mod+Shift+2 { spawn "quickshell" "-c" "costasiella" "ipc" "call" "panels" "toggleRight"; }
+    Mod+Space { spawn "quickshell" "-c" "costasiella" "ipc" "call" "launcher" "toggle"; }
+    Mod+Alt+L { spawn "quickshell" "-c" "costasiella" "ipc" "call" "lock" "lock"; }
 }
 ```
 
